@@ -24,7 +24,8 @@
     ];
     let [ingredients, color] = (themes.find(([match]) => match.test(slug)) || [null, ['strawberry', 'lime', 'mango', 'mint'], 'blue']).slice(1);
     // A recipe's existing ingredient cutouts are the most specific reference.
-    const existing = [...main.querySelectorAll('.styled-list img')].map(img => img.getAttribute('src').match(/sticker-([a-z-]+)\.webp$/)?.[1]).filter(Boolean);
+    const basics = new Set(['water', 'ice', 'sugar', 'honey', 'yogurt', 'milk', 'cinnamon', 'maple-syrup']);
+    const existing = [...main.querySelectorAll('.styled-list img')].map(img => img.getAttribute('src').match(/sticker-([a-z-]+)\.webp$/)?.[1]).filter(name => name && !basics.has(name));
     if (existing.length) ingredients = [...new Set(existing)];
     document.body.dataset.gardenColor = color;
     if (tea) document.body.classList.add('garden-tea');
@@ -54,7 +55,62 @@
     const hero = main.querySelector('.bright-hero, .tea-recipe-hero, .single-hero, .page-hero, .article-hero, .tea-corner-hero');
     if (hero) hero.after(makeBand('top'));
     else main.prepend(makeBand('top'));
-    main.append(makeBand('bottom'));
+    // Side artwork has reserved gutters; it cannot cover the article or controls.
+    const content = document.createElement('div');
+    content.className = 'garden-content';
+    const first = hero ? hero.nextSibling : main.firstChild;
+    let next = first;
+    while (next) {
+      const following = next.nextSibling;
+      content.append(next);
+      next = following;
+    }
+    main.append(content);
+    const makeDrink = (kind, index) => {
+      const img = document.createElement('img');
+      img.src = new URL(`float-${kind}.webp`, assetRoot).href;
+      img.alt = '';
+      img.width = kind === 'tea' ? 580 : kind === 'juice' ? 580 : 520;
+      img.height = kind === 'tea' ? 387 : kind === 'juice' ? 635 : 650;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.className = 'garden-drink';
+      img.style.setProperty('--tilt', `${index % 2 ? 6 : -6}deg`);
+      img.style.setProperty('--delay', `${-index * 2}s`);
+      return img;
+    };
+    ['left', 'right'].forEach((side, index) => {
+      const rail = document.createElement('div');
+      rail.className = `garden-rail garden-rail-${side}`;
+      rail.setAttribute('aria-hidden', 'true');
+      const collage = document.createElement('div');
+      collage.className = 'garden-side-collage';
+      collage.append(makeImage(ingredients[index % ingredients.length], index), makeDrink(tea ? 'tea' : index ? 'smoothie' : 'juice', index), makeImage(ingredients[(index + 1) % ingredients.length], index + 2));
+      rail.append(collage);
+      content.prepend(rail);
+      bands.push(collage);
+    });
+    // The recipe sidebar uses the recipe's own image, not a generic drink.
+    const sidebar = main.querySelector('.recipe-sidebar');
+    const recipeImage = main.querySelector('.recipe-drink-photo img, .tea-recipe-hero .scrap-photo img');
+    if (sidebar && recipeImage) {
+      const collage = document.createElement('div');
+      collage.className = 'garden-recipe-collage';
+      collage.setAttribute('aria-hidden', 'true');
+      const photo = recipeImage.cloneNode();
+      photo.alt = '';
+      photo.loading = 'lazy';
+      photo.removeAttribute('fetchpriority');
+      photo.className = 'garden-recipe-photo';
+      collage.append(photo, makeImage(ingredients[0], 0), makeImage(ingredients[ingredients.length - 1], 1));
+      sidebar.append(collage);
+      bands.push(collage);
+    }
+    // A full-sized collage also keeps tablet and phone layouts lively.
+    const bottom = makeBand('bottom');
+    bottom.classList.add('garden-drink-parade');
+    bottom.replaceChildren(makeDrink('juice', 0), makeImage(ingredients[0], 0), makeDrink('smoothie', 1), makeImage(ingredients[ingredients.length - 1], 1), makeDrink('tea', 2));
+    content.append(bottom);
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('garden-in-view', entry.isIntersecting)));
       bands.forEach(band => observer.observe(band));
