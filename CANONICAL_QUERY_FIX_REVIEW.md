@@ -30,6 +30,8 @@ No pages deleted. No recipe, image, design, byline, structured data, sitemap, ro
 
 `node --test tests/legacy-home-query.test.mjs` — 26 tests pass. Covers the three reported homepage variants, all seven nonempty combinations of legacy keys with campaign/filter parameters, repeat/empty values, one-hop termination, preview host handling, HEAD, untouched POST requests, and normal navigation. JavaScript syntax and git whitespace checks pass.
 
+The first preview build exposed a Netlify manifest restriction: `HEAD` is not accepted as a method declaration. Removed the declaration and kept GET/HEAD filtering in the handler, with all other methods bypassed. This fixes bundling without changing the redirect behavior.
+
 The Netlify Deploy Preview must also be checked for actual HTTP status/Location behavior because a local handler test does not exercise the CDN routing chain. Keep production unmerged until review.
 
 ## Search Console follow-up after merge and production verification

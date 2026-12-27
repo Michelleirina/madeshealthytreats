@@ -5,8 +5,8 @@ import redirect, { config } from '../netlify/edge-functions/legacy-home-query.js
 const origin = 'https://madeshealthytreats.com';
 const legacyQueries = ['cat=-1', 'attachment_id=978', 'elementor_library=default-kit'];
 
-test('the function runs only for GET and HEAD requests to the homepage', () => {
-  assert.deepEqual(config, { path: '/', method: ['GET', 'HEAD'] });
+test('homepage declaration avoids the unsupported HEAD manifest method', () => {
+  assert.deepEqual(config, { path: '/' });
 });
 
 for (const query of legacyQueries) {

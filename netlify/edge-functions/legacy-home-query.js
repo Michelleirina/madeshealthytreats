@@ -23,4 +23,5 @@ export default function legacyHomeQuery(request) {
   });
 }
 
-export const config = { path: '/', method: ['GET', 'HEAD'] };
+// Keep method filtering in the handler: Netlify's manifest does not accept HEAD.
+export const config = { path: '/' };
