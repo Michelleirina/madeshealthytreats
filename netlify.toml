@@ -127,6 +127,19 @@
   status = 301
   force = true
 
+# Keep the former shop address pointing to the herbal tea collection.
+[[redirects]]
+  from = "/shop"
+  to = "/teas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/shop/"
+  to = "/teas"
+  status = 301
+  force = true
+
 # The former shop placeholder is now the herbal tea collection.
 
 [[redirects]]
